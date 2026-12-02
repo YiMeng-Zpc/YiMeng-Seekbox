@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// YiMeng搜盘 反馈页：仅展示 YiMeng 作者与项目信息，无第三方赞赏/公众号
+// YiMeng搜盘 反馈页
 defineEmits<{ home: [] }>();
 </script>
 

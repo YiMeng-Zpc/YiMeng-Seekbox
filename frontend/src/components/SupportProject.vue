@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// YiMeng搜盘 项目信息卡片：仅展示 YiMeng 作者与项目仓库，无第三方赞赏/公众号
+// YiMeng搜盘 项目信息卡片
 </script>
 <template>
   <section class="project-support" aria-label="支持项目">
