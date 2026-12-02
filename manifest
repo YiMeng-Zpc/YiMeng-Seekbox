@@ -1,0 +1,16 @@
+appname               = fn-seekbox
+version               = 1.6.15
+display_name          = YiMeng搜盘
+desc                  = <p><strong>一个入口，搜索多个网盘来源。</strong>YiMeng搜盘是专为飞牛 fnOS 打造的资源聚合搜索应用。输入影视、软件或学习资料名称，即可同时查询多个搜索来源，减少在不同网站之间反复切换的麻烦。</p><p>应用内置 43 个可配置搜索插件，自动汇总结果，并按百度网盘、阿里云盘、夸克网盘、天翼云盘、UC网盘、115、迅雷云盘、123云盘、磁力等类型分类展示。支持搜索来源开关、连通与试搜检测、结果链接检测以及 JSON / TXT 批量导出。</p><p>本版本由 YiMeng 定制，加入自定义光标、光标拖尾、指针响应背景、悬停倾斜卡片、磁吸按钮、点击涟漪、数字滚动、骨架屏、页面转场等丰富视觉特效。以 fnOS 原生 FPK 形式安装，无需 Docker；同时适配桌面小窗口和独立浏览器。应用接入 fnOS 统一网关鉴权，复用 NAS 登录状态，不额外暴露 Web 端口，并以独立应用用户运行。</p>
+platform              = x86
+source                = thirdparty
+maintainer            = YiMeng
+maintainer_url        = https://github.com/YiMeng-Zpc
+distributor           = YiMeng
+distributor_url       = https://github.com/YiMeng-Zpc
+os_min_version        = 1.1.8
+desktop_uidir         = ui
+desktop_applaunchname = fn-seekbox.main
+ctl_stop              = true
+install_dep_apps      = nodejs_v22
+changelog             = YiMeng搜盘 炫彩特效版：自定义光标/拖尾/聚光灯、悬停倾斜卡片、磁吸按钮、点击涟漪、数字滚动、骨架屏与页面转场；保留原版全部搜索与网盘转存能力。

@@ -1,0 +1,539 @@
+/* ============================================================
+   炫彩特效主题（由 YiMeng 定制注入）
+   基于原项目 DOM 结构注入，不修改业务样式
+   ============================================================ */
+
+:root {
+  /* 光谱渐变（用户偏好：流动彩色，不用 ease-in-out 往返） */
+  --ym-c1: #ff2e88;
+  --ym-c2: #ff9e2c;
+  --ym-c3: #ffe14d;
+  --ym-c4: #2bff88;
+  --ym-c5: #22d3ee;
+  --ym-c6: #7b5cff;
+  --ym-c7: #ff2ec4;
+  --ym-gradient: linear-gradient(100deg, var(--ym-c1), var(--ym-c2), var(--ym-c3), var(--ym-c4), var(--ym-c5), var(--ym-c6), var(--ym-c7), var(--ym-c1));
+  --ym-bg: #070a0f;
+  --ym-panel: rgba(17, 23, 36, 0.72);
+  --ym-border: rgba(140, 170, 255, 0.14);
+  --ym-text: #eaf0ff;
+  --ym-muted: #93a4c4;
+}
+
+/* ---------- 全局深色炫彩底 ---------- */
+html, body, #app {
+  min-height: 100%;
+  background: var(--ym-bg) !important;
+}
+
+body {
+  background-color: var(--ym-bg) !important;
+  color: var(--ym-text) !important;
+}
+
+/* 动态极光背景（光谱色流动，linear 无限正向，不往返） */
+.app-shell,
+body::before {
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -3;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 15% 12%, rgba(123, 92, 255, 0.22), transparent 70%),
+    radial-gradient(34% 30% at 85% 18%, rgba(34, 211, 238, 0.18), transparent 70%),
+    radial-gradient(42% 34% at 78% 82%, rgba(255, 46, 136, 0.16), transparent 70%),
+    radial-gradient(36% 30% at 18% 88%, rgba(43, 255, 136, 0.12), transparent 70%);
+  filter: blur(30px);
+  animation: ym-aurora 26s linear infinite;
+}
+
+@keyframes ym-aurora {
+  0%   { transform: translate3d(-2%, -1%, 0) rotate(0deg) scale(1); }
+  25%  { transform: translate3d(2%, 2%, 0) rotate(2deg) scale(1.05); }
+  50%  { transform: translate3d(1%, -2%, 0) rotate(4deg) scale(1.02); }
+  75%  { transform: translate3d(-2%, 1%, 0) rotate(2deg) scale(1.06); }
+  100% { transform: translate3d(-2%, -1%, 0) rotate(0deg) scale(1); }
+}
+
+/* 网格叠加 */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(120, 150, 220, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 150, 220, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 78%);
+}
+
+/* ---------- 标题流动彩色渐变 ---------- */
+.home-search-heading h1,
+.workspace-brand span,
+.summary-copy strong,
+.account-panel h2,
+.support-page h1,
+.update-center h1 {
+  background: var(--ym-gradient);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: ym-spectrum 6s linear infinite;
+  filter: drop-shadow(0 0 14px rgba(123, 92, 255, 0.35));
+}
+
+@keyframes ym-spectrum {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+/* ---------- 指针响应背景 / 聚光灯 / 拖尾 / 自定义光标 ---------- */
+.ym-fx-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ym-aura {
+  position: absolute;
+  left: 0; top: 0;
+  width: 620px; height: 620px;
+  margin: -310px 0 0 -310px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(123, 92, 255, 0.13), rgba(34, 211, 238, 0.06) 45%, transparent 70%);
+  filter: blur(20px);
+  will-change: transform;
+}
+
+/* 聚光灯：在结果区域形成跟随鼠标的高光洞 */
+.ym-spotlight {
+  position: absolute;
+  left: 0; top: 0;
+  width: 380px; height: 380px;
+  margin: -190px 0 0 -190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.055), transparent 68%);
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+.ym-trail { position: absolute; inset: 0; }
+.ym-trail-dot {
+  position: absolute;
+  left: 0; top: 0;
+  width: 10px; height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ym-c1), var(--ym-c5));
+  box-shadow: 0 0 12px rgba(255, 46, 136, 0.55);
+  will-change: transform, opacity;
+}
+.ym-trail-dot:nth-child(3n) { background: linear-gradient(135deg, var(--ym-c3), var(--ym-c4)); }
+.ym-trail-dot:nth-child(3n+1) { background: linear-gradient(135deg, var(--ym-c6), var(--ym-c7)); }
+
+.ym-cursor {
+  position: absolute;
+  left: 0; top: 0;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  will-change: transform;
+}
+.ym-cursor.is-visible { opacity: 1; }
+.ym-cursor-dot {
+  position: absolute;
+  left: -4px; top: -4px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(255,255,255,0.8), 0 0 22px var(--ym-c6);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.ym-cursor-ring {
+  position: absolute;
+  left: -15px; top: -15px;
+  width: 30px; height: 30px;
+  margin: 0;
+  border: 1.5px solid rgba(123, 92, 255, 0.85);
+  border-radius: 50%;
+  box-shadow: 0 0 16px rgba(123, 92, 255, 0.5), inset 0 0 12px rgba(34, 211, 238, 0.18);
+  will-change: transform;
+  transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.ym-cursor.is-active .ym-cursor-ring {
+  width: 48px; height: 48px;
+  margin: -9px 0 0 -9px;
+  border-color: var(--ym-c1);
+  background: rgba(255, 46, 136, 0.08);
+  box-shadow: 0 0 26px rgba(255, 46, 136, 0.55);
+}
+.ym-cursor.is-down .ym-cursor-dot { transform: scale(0.6); }
+.ym-cursor[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 20px; top: 18px;
+  white-space: nowrap;
+  max-width: 230px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  color: #fff;
+  background: rgba(10, 14, 24, 0.92);
+  border: 1px solid var(--ym-border);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+/* ---------- 面板 / 卡片：半透明玻璃 + 主色辉光 ---------- */
+.card,
+.search-loading-block,
+.provider-card,
+.account-panel,
+.detail-dialog,
+.qr-dialog,
+.settings-drawer,
+.cloud-dialog,
+.workspace-header {
+  background: var(--ym-panel) !important;
+  border: 1px solid var(--ym-border) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.04) !important;
+  color: var(--ym-text) !important;
+}
+
+/* 顶部品牌条渐变描边 */
+.workspace-header::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: var(--ym-gradient);
+  background-size: 300% 100%;
+  animation: ym-spectrum 6s linear infinite;
+  opacity: 0.7;
+}
+
+/* ---------- 悬停倾斜卡片 + 跟随鼠标高光 ---------- */
+.result-item,
+.provider-card {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+.result-item::before,
+.provider-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 50%), rgba(123, 92, 255, 0.16), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 1;
+}
+.result-item:hover::before,
+.provider-card:hover::before { opacity: 1; }
+.result-item:hover,
+.provider-card:hover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
+  box-shadow: 0 16px 36px rgba(0,0,0,0.45), 0 0 0 1px rgba(123, 92, 255, 0.35), 0 0 24px rgba(123, 92, 255, 0.18) !important;
+  border-color: rgba(123, 92, 255, 0.5) !important;
+}
+
+/* ---------- 下拉菜单悬停显现 ---------- */
+.history-popover,
+.advanced-panel {
+  transform-origin: top center;
+  animation: ym-dropdown 0.32s cubic-bezier(.2,.9,.25,1.15) both;
+}
+@keyframes ym-dropdown {
+  from { opacity: 0; transform: translateY(-10px) scaleY(0.9); }
+  to   { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+
+/* ---------- 磁吸按钮 + 提示气泡 ---------- */
+.search-button,
+.workspace-version,
+.summary-actions button {
+  will-change: transform;
+  transition: transform 0.16s ease, box-shadow 0.28s ease;
+}
+.search-button {
+  position: relative;
+  background: var(--ym-gradient) !important;
+  background-size: 300% 100% !important;
+  animation: ym-spectrum 6s linear infinite;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 6px 22px rgba(123, 92, 255, 0.38) !important;
+}
+.search-button:hover {
+  box-shadow: 0 10px 34px rgba(255, 46, 136, 0.5) !important;
+}
+.search-button::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--ym-gradient);
+  background-size: 300% 100%;
+  animation: ym-spectrum 6s linear infinite;
+  filter: blur(10px);
+  opacity: 0.45;
+  z-index: -1;
+}
+
+/* ---------- 点击涟漪 ---------- */
+.ym-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,0.55), rgba(123, 92, 255, 0.28) 45%, transparent 70%);
+  transform: scale(0);
+  animation: ym-ripple 0.65s ease-out forwards;
+  z-index: 5;
+}
+@keyframes ym-ripple {
+  from { transform: scale(0); opacity: 0.9; }
+  to   { transform: scale(1); opacity: 0; }
+}
+
+/* ---------- 标签切换 / 共享元素转场 ---------- */
+.tab-button {
+  position: relative;
+  overflow: hidden;
+  transition: color 0.25s ease, transform 0.22s ease, background 0.25s ease;
+}
+.tab-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(123, 92, 255, 0.25), rgba(34, 211, 238, 0.12));
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: left;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(.2,.9,.25,1);
+  border-radius: inherit;
+  z-index: 0;
+}
+.tab-button.active::before { opacity: 1; transform: scaleX(1); }
+.tab-button > * { position: relative; z-index: 1; }
+.tab-button.active {
+  color: #fff !important;
+  text-shadow: 0 0 12px rgba(123, 92, 255, 0.7);
+}
+.tab-button.active::after {
+  content: '';
+  position: absolute;
+  left: 8px; right: 8px; bottom: -1px;
+  height: 2px;
+  background: var(--ym-gradient);
+  background-size: 300% 100%;
+  animation: ym-spectrum 6s linear infinite;
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(255, 46, 136, 0.6);
+}
+.tab-button:hover { transform: translateY(-2px); }
+
+/* 结果列表布局过渡（共享元素 / FLIP 观感） */
+.result-list { transition: opacity 0.3s ease; }
+.result-item {
+  animation: ym-card-in 0.5s cubic-bezier(.2,.8,.25,1) both;
+  animation-delay: calc(var(--stagger, 0) * 42ms);
+}
+@keyframes ym-card-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------- 骨架屏 ---------- */
+.search-loading-block .animate-pulse,
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(120, 140, 190, 0.12) !important;
+}
+.search-loading-block .animate-pulse::after,
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(123, 92, 255, 0.28), rgba(34, 211, 238, 0.18), transparent);
+  animation: ym-shimmer 1.4s linear infinite;
+}
+@keyframes ym-shimmer { to { transform: translateX(100%); } }
+
+/* ---------- 轮播 / 标签切换 / 图标形变 ---------- */
+.detail-overlay,
+.qr-dialog,
+.detail-dialog {
+  animation: ym-modal-in 0.38s cubic-bezier(.2,.9,.25,1.1) both;
+}
+@keyframes ym-modal-in {
+  from { opacity: 0; transform: translateY(20px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.detail-overlay { backdrop-filter: blur(8px); }
+
+/* 图标形变：搜索按钮 SVG 旋转形变 */
+.search-button .search-icon,
+.searching-spinner,
+.loading-spinner {
+  transition: transform 0.4s cubic-bezier(.2,.9,.25,1.1);
+}
+.search-button:hover .search-icon { transform: rotate(-18deg) scale(1.15); }
+.search-button .spinning { animation: ym-spin 0.9s linear infinite; }
+@keyframes ym-spin { to { transform: rotate(360deg); } }
+
+/* ---------- 成功反馈 / 错误反馈 ---------- */
+.result-action.copied,
+.detail-copy-btn.success,
+.cloud-success {
+  background: linear-gradient(120deg, rgba(43, 255, 136, 0.18), rgba(34, 211, 238, 0.12)) !important;
+  color: #7dffc0 !important;
+  box-shadow: 0 0 16px rgba(43, 255, 136, 0.3) !important;
+  animation: ym-pop 0.45s cubic-bezier(.2,.9,.25,1.3) both;
+}
+.result-action.copy-failed,
+.detail-copy-btn.error {
+  animation: ym-shake 0.5s ease both;
+  color: #ff7b9c !important;
+}
+@keyframes ym-pop {
+  0% { transform: scale(0.85); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes ym-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* ---------- 折叠展开 / 抽屉 / 页面转场 ---------- */
+.settings-drawer {
+  transition: transform 0.42s cubic-bezier(.2,.9,.25,1) !important;
+}
+.settings-fade-enter-from .settings-drawer { transform: translateX(100%); }
+.settings-fade-leave-to .settings-drawer { transform: translateX(100%); }
+.settings-fade-enter-active, .settings-fade-leave-active { transition: opacity 0.35s ease; }
+.settings-fade-enter-from, .settings-fade-leave-to { opacity: 0; }
+
+.filter-panel-enter-active, .filter-panel-leave-active { transition: all 0.35s cubic-bezier(.2,.9,.25,1); }
+.filter-panel-enter-from, .filter-panel-leave-to { opacity: 0; transform: translateY(-12px); }
+
+/* 主内容区页面转场观感 */
+.main-content,
+.search-page.has-searched .search-results-block {
+  animation: ym-page-in 0.5s cubic-bezier(.2,.8,.25,1) both;
+}
+@keyframes ym-page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 轻提示 Toast ---------- */
+.ym-toasts {
+  position: absolute;
+  right: -40px; top: -30px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-end;
+}
+.ym-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  min-width: 180px;
+  border-radius: 11px;
+  font-size: 13px;
+  color: #fff;
+  background: rgba(14, 19, 31, 0.95);
+  border: 1px solid var(--ym-border);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 22px rgba(123, 92, 255, 0.2);
+  opacity: 0;
+  transform: translateX(30px);
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(.2,.9,.25,1.1);
+}
+.ym-toast.is-in { opacity: 1; transform: translateX(0); }
+.ym-toast-icon {
+  display: grid;
+  place-items: center;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--ym-gradient);
+  color: #fff;
+}
+.ym-toast-success .ym-toast-icon { background: linear-gradient(135deg, #2bff88, #22d3ee); }
+.ym-toast-error .ym-toast-icon { background: linear-gradient(135deg, #ff2e88, #ff9e2c); }
+.ym-toast-success { border-color: rgba(43, 255, 136, 0.35); }
+.ym-toast-error { border-color: rgba(255, 46, 136, 0.4); }
+
+/* ---------- 文本与控件适配深色 ---------- */
+.search-input,
+.cloud-input,
+.advanced-panel input {
+  background: rgba(10, 14, 24, 0.6) !important;
+  color: var(--ym-text) !important;
+  border-color: var(--ym-border) !important;
+}
+.search-input::placeholder { color: var(--ym-muted) !important; }
+.workspace-navigation button,
+.workspace-tools button,
+.result-title-button,
+.result-action,
+.tab-button,
+.detail-copy-btn,
+.qr-secondary-action {
+  color: var(--ym-text) !important;
+}
+.workspace-navigation button.active {
+  background: linear-gradient(120deg, rgba(123, 92, 255, 0.22), rgba(34, 211, 238, 0.1)) !important;
+  color: #fff !important;
+  box-shadow: inset 0 -2px 0 rgba(255, 46, 136, 0.7);
+}
+.result-title { color: var(--ym-text) !important; }
+.result-meta,
+.empty-subtitle,
+.summary-copy,
+.detail-caption { color: var(--ym-muted) !important; }
+.result-item,
+.tab-button,
+.provider-card { border-color: var(--ym-border) !important; }
+
+/* 滚动条炫彩 */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: rgba(10, 14, 24, 0.5); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--ym-c6), var(--ym-c5));
+  border-radius: 8px;
+  border: 2px solid rgba(10, 14, 24, 0.8);
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, var(--ym-c1), var(--ym-c4)); }
+
+/* 禁用触屏设备上的自定义光标层 */
+@media (pointer: coarse) {
+  .ym-cursor, .ym-aura, .ym-trail { display: none !important; }
+}

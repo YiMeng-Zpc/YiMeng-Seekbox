@@ -1,0 +1,14 @@
+{
+  ".url": {
+    "fn-seekbox.main": {
+      "title": "YiMeng搜盘",
+      "icon": "images/matrix-icon-{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewayPrefix": "/app/fn-seekbox",
+      "gatewaySocket": "app.sock",
+      "url": "/app/fn-seekbox",
+      "allUsers": true
+    }
+  }
+}

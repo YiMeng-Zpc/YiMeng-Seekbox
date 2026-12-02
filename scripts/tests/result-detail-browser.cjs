@@ -1,0 +1,85 @@
+const { chromium } = require('../../app/auth/node_modules/playwright-core');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+
+(async () => {
+ const browser = await chromium.launch({ executablePath: path.resolve(__dirname, '../../app/auth/chromium/chrome-headless-shell'), headless:true, args:['--no-sandbox'] });
+ try {
+  for (const width of [1280, 390, 320]) {
+   const page = await browser.newPage({viewport:{width,height:800}});
+   const errors = [], calls = [];
+   page.on('pageerror', e => errors.push(e.message));
+   await page.context().route('https://pan.quark.cn/s/**', route => route.fulfill({status:200,contentType:'text/html',headers:{'X-Frame-Options':'SAMEORIGIN'},body:'<title>测试网盘原网页</title>'}));
+   await page.route('**/api/**', async route => {
+    const req=route.request(), p=new URL(req.url()).pathname.replace(/^\/app\/fn-seekbox/,'');
+    if (!p.startsWith('/api/')) return route.continue();
+    calls.push({path:p,method:req.method()});
+    let data={};
+    if (p.endsWith('/search')) data={code:0,data:{total:1,results:[],merged_by_type:{quark:[{note:'谷雨（2026）【更新至第18集】【4K 60fps】【内嵌简中】【悬疑 / 犯罪】【井柏然 / 张颂文】',url:'https://pan.quark.cn/s/example-resource-link?pwd=Yu88',password:'Yu88',source:'meitizy',datetime:'2026-11-13'}]}}};
+    else if(p.endsWith('/cloud/accounts')) data={accounts:[{id:'a',provider:'quark',name:'夸克主账号',status:'ready'}]};
+    else if(p.endsWith('/health')) data={status:'ok',version:'1.6.6',plugins:[],plugins_enabled:false};
+    else if(p.endsWith('/cloud/providers')) data={providers:[]};
+    else if(p.endsWith('/cloud/jobs')) data={jobs:[]};
+    else if(p.endsWith('/cloud/subscriptions')) data={subscriptions:[]};
+    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
+   });
+   await page.goto(process.env.SEEKBOX_PREVIEW_URL || 'http://127.0.0.1:5178/');
+   await page.getByPlaceholder('搜索电影、剧集、软件或学习资料').fill('谷雨');
+   await page.locator('.search-button').click();
+   const row=page.locator('.result-item').first();
+   await row.waitFor();
+   assert.deepEqual(await row.locator('.result-actions > *').allTextContents().then(items=>items.map(x=>x.trim())),['打开','转存','追更','复制','扫码']);
+   for (const label of ['打开','转存','追更','复制','扫码']) assert(await row.getByText(label,{exact:true}).isVisible(),`${label} must remain visible at ${width}px`);
+   let nextPopup=page.waitForEvent('popup');
+   await row.getByRole('link',{name:'打开',exact:true}).click();
+   let popup=await nextPopup;
+   await popup.waitForLoadState();
+   assert.equal(popup.url(),'https://pan.quark.cn/s/example-resource-link?pwd=Yu88');
+   assert.equal(await popup.evaluate(()=>window.opener),null);
+   await popup.close();
+   assert(!page.isClosed(),'search page must remain open');
+   await page.locator('.result-title-button').first().click();
+   const dialog=page.getByRole('dialog',{name:/谷雨/});
+   await dialog.waitFor();
+   assert(await dialog.getByText('完整标题',{exact:true}).isVisible());
+   assert(await dialog.getByText('来源 meitizy').isVisible());
+   assert.deepEqual(await dialog.locator('.detail-actions > *').allTextContents().then(items=>items.map(x=>x.trim())),['打开','转存','追更','复制','扫码']);
+   assert(await dialog.getByRole('button',{name:'转存',exact:true}).isVisible());
+   assert(await dialog.getByRole('button',{name:'追更',exact:true}).isVisible());
+   assert(await dialog.getByRole('button',{name:'复制',exact:true}).isVisible());
+   assert(await dialog.getByRole('button',{name:'扫码',exact:true}).isVisible());
+   assert(await dialog.getByRole('button',{name:'Yu88 复制'}).isVisible());
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   const box=await dialog.boundingBox(); assert(box.x>=0 && box.x+box.width<=width,'dialog must fit viewport');
+   await page.waitForTimeout(250);
+   await page.screenshot({path:`/tmp/seekbox-detail-${width}.png`});
+   await dialog.getByRole('button',{name:'复制',exact:true}).click();
+   await dialog.locator('.detail-copy-btn.success').waitFor();
+   await dialog.getByRole('button',{name:'Yu88 复制'}).click();
+   await dialog.locator('.detail-password-action.success').waitFor();
+   nextPopup=page.waitForEvent('popup');
+   await dialog.getByRole('link',{name:'打开',exact:true}).click();
+   popup=await nextPopup;
+   await popup.waitForLoadState();
+   assert.equal(popup.url(),'https://pan.quark.cn/s/example-resource-link?pwd=Yu88');
+   await popup.close();
+   nextPopup=page.waitForEvent('popup');
+   await dialog.locator('.detail-link-preview').click();
+   popup=await nextPopup;
+   await popup.waitForLoadState();
+   assert.equal(popup.url(),'https://pan.quark.cn/s/example-resource-link?pwd=Yu88');
+   await popup.close();
+   assert(!calls.some(c=>c.path.includes('share-preview') || c.path.endsWith('/transfers')),'opening must not preview or transfer');
+   await dialog.getByRole('button',{name:'扫码',exact:true}).click();
+   const qr=page.getByRole('dialog',{name:/扫码/});
+   await qr.waitFor();
+   await qr.getByRole('button',{name:'关闭二维码'}).click();
+   await page.locator('.result-title-button').first().click();
+   await page.getByRole('dialog',{name:/谷雨/}).getByRole('button',{name:'转存',exact:true}).click();
+   await page.getByRole('dialog',{name:'转存到网盘'}).waitFor();
+   assert.deepEqual(errors,[]);
+   await page.close();
+  }
+  console.log('result and details order, browser popup, copy, QR and transfer passed on desktop and mobile');
+ } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1});
